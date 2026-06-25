@@ -8,6 +8,8 @@ import { Input } from '@/shared/components/Input';
 import type { LoginPayload } from '@/types';
 import axios from 'axios';
 
+import { tokenService } from '@/shared/services/tokenService';
+
 export function LoginPage(): React.ReactElement {
   const navigate = useNavigate();
   const [formData, setFormData] = useState<LoginPayload>({ email: '', password: '' });
@@ -15,7 +17,8 @@ export function LoginPage(): React.ReactElement {
 
   const loginMutation = useMutation({
     mutationFn: authApi.login,
-    onSuccess: () => {
+    onSuccess: (data) => {
+      tokenService.setToken(data.token);
       navigate(ROUTES.DASHBOARD, { replace: true });
     },
     onError: (err) => {

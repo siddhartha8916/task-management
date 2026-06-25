@@ -8,6 +8,8 @@ import { Input } from '@/shared/components/Input';
 import type { RegisterPayload } from '@/types';
 import axios from 'axios';
 
+import { tokenService } from '@/shared/services/tokenService';
+
 export function RegisterPage(): React.ReactElement {
   const navigate = useNavigate();
   const [formData, setFormData] = useState<RegisterPayload>({ name: '', email: '', password: '' });
@@ -15,7 +17,8 @@ export function RegisterPage(): React.ReactElement {
 
   const registerMutation = useMutation({
     mutationFn: authApi.register,
-    onSuccess: () => {
+    onSuccess: (data) => {
+      tokenService.setToken(data.token);
       navigate(ROUTES.DASHBOARD, { replace: true });
     },
     onError: (err) => {

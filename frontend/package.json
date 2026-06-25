@@ -4,10 +4,12 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --port 5174",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.4.0",
@@ -34,6 +36,7 @@
     "@vitest/coverage-v8": "^4.1.9",
     "eslint-config-prettier": "^10.1.8",
     "jsdom": "^28.1.0",
+    "msw": "^2.14.6",
     "oxlint": "^1.69.0",
     "prettier": "^3.8.4",
     "tailwindcss": "^4.3.1",
