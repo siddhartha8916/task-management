@@ -10,36 +10,6 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   fullWidth?: boolean;
 }
 
-const variantClasses: Record<Variant, string> = {
-  primary: [
-    'bg-[var(--color-brand-600)] text-white',
-    'hover:bg-[var(--color-brand-700)] active:bg-[var(--color-brand-800)]',
-    'disabled:bg-[var(--color-gray-200)] disabled:text-[var(--color-text-disabled)] disabled:cursor-not-allowed',
-  ].join(' '),
-  secondary: [
-    'bg-[var(--color-surface)] text-[var(--color-text-primary)]',
-    'border border-[var(--color-border)]',
-    'hover:bg-[var(--color-gray-50)] hover:border-[var(--color-border-strong)] active:bg-[var(--color-gray-100)]',
-    'disabled:opacity-50 disabled:cursor-not-allowed',
-  ].join(' '),
-  ghost: [
-    'bg-transparent text-[var(--color-text-secondary)]',
-    'hover:bg-[var(--color-gray-100)] hover:text-[var(--color-text-primary)] active:bg-[var(--color-gray-200)]',
-    'disabled:opacity-50 disabled:cursor-not-allowed',
-  ].join(' '),
-  danger: [
-    'bg-red-600 text-white',
-    'hover:bg-red-700 active:bg-red-800',
-    'disabled:opacity-50 disabled:cursor-not-allowed',
-  ].join(' '),
-};
-
-const sizeClasses: Record<Size, string> = {
-  sm: 'h-7 px-3 text-xs gap-1.5',
-  md: 'h-9 px-4 text-sm gap-2',
-  lg: 'h-10 px-5 text-sm gap-2',
-};
-
 export function Button({
   variant = 'primary',
   size = 'md',
@@ -50,24 +20,75 @@ export function Button({
   children,
   ...props
 }: ButtonProps): React.ReactElement {
+
+  const getVariantStyles = (): React.CSSProperties => {
+    switch (variant) {
+      case 'primary':
+        return {
+          background: 'var(--color-primary)',
+          color: 'white',
+          border: 'none',
+        };
+      case 'secondary':
+        return {
+          background: 'var(--color-surface)',
+          color: 'var(--color-text)',
+          border: '1px solid var(--color-border)',
+        };
+      case 'ghost':
+        return {
+          background: 'transparent',
+          color: 'var(--color-text-muted)',
+          border: '1px solid transparent',
+        };
+      case 'danger':
+        return {
+          background: 'var(--color-error)',
+          color: 'white',
+          border: 'none',
+        };
+      default:
+        return {};
+    }
+  };
+
+  const getSizeStyles = (): React.CSSProperties => {
+    switch (size) {
+      case 'sm':
+        return { padding: '4px 12px', fontSize: '12px', height: '28px' };
+      case 'md':
+        return { padding: '8px 16px', fontSize: '14px', height: '36px' };
+      case 'lg':
+        return { padding: '12px 20px', fontSize: '16px', height: '40px' };
+      default:
+        return {};
+    }
+  };
+
   return (
     <button
-      className={[
-        'inline-flex items-center justify-center font-medium rounded-[var(--radius-md)]',
-        'transition-colors duration-[var(--duration-fast)] focus-ring select-none',
-        variantClasses[variant],
-        sizeClasses[size],
-        fullWidth ? 'w-full' : '',
-        className,
-      ]
-        .filter(Boolean)
-        .join(' ')}
+      className={`focus-ring ${className}`}
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: '8px',
+        fontWeight: '600',
+        borderRadius: 'var(--radius-md)',
+        transition: 'all var(--transition)',
+        cursor: disabled || loading ? 'not-allowed' : 'pointer',
+        opacity: disabled || loading ? 0.6 : 1,
+        width: fullWidth ? '100%' : 'auto',
+        ...getVariantStyles(),
+        ...getSizeStyles(),
+      }}
       disabled={disabled ?? loading}
       {...props}
     >
       {loading && (
         <svg
-          className="animate-spin size-4 shrink-0"
+          className="animate-spin"
+          style={{ width: '16px', height: '16px', flexShrink: 0 }}
           fill="none"
           viewBox="0 0 24 24"
           aria-hidden="true"

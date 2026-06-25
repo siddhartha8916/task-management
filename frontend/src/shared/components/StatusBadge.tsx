@@ -12,15 +12,21 @@ const badgeClass: Record<TaskStatus, string> = {
   COMPLETED: 'badge-done',
 };
 
-const sizeClass = {
-  sm: 'text-[10px] px-1.5 py-0.5',
-  md: 'text-xs px-2 py-1',
-};
+
 
 export function StatusBadge({ status, size = 'md' }: StatusBadgeProps): React.ReactElement {
   return (
     <span
-      className={`inline-flex items-center font-medium rounded-full whitespace-nowrap ${badgeClass[status]} ${sizeClass[size]}`}
+      className={badgeClass[status]}
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        fontWeight: '500',
+        borderRadius: 'var(--radius-full)',
+        whiteSpace: 'nowrap',
+        fontSize: size === 'sm' ? '10px' : '0.75rem',
+        padding: size === 'sm' ? '2px 6px' : '4px 8px',
+      }}
     >
       {TASK_STATUS_LABELS[status] ?? status}
     </span>

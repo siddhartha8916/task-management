@@ -1,8 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { taskApi } from '@/features/tasks/api/taskApi';
-import { QUERY_KEYS } from '@/constants';
+import { QUERY_KEYS, ROUTES } from '@/constants';
 import { StatusBadge } from '@/shared/components/StatusBadge';
 import { formatDistanceToNow } from 'date-fns';
+import { Link } from 'react-router-dom';
 
 export function DashboardPage(): React.ReactElement {
   const { data: stats, isLoading, isError } = useQuery({
@@ -12,83 +13,69 @@ export function DashboardPage(): React.ReactElement {
 
   if (isLoading) {
     return (
-      <div className="space-y-6 animate-pulse">
-        <h1 className="text-2xl font-bold">Dashboard</h1>
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          {[...Array(4)].map((_, i) => (
-            <div key={i} className="h-24 bg-gray-200 rounded-lg dark:bg-gray-700"></div>
-          ))}
-        </div>
-      </div>
+      <div className="skeleton" style={{ height: '200px', width: '100%' }}></div>
     );
   }
 
   if (isError || !stats) {
-    return <div className="text-red-500">Failed to load dashboard stats.</div>;
+    return <div style={{ color: 'var(--color-error)' }}>Failed to load dashboard stats.</div>;
   }
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Dashboard</h1>
-        <p className="text-sm text-[var(--color-text-secondary)] mt-1">
-          Here's what's going on with your tasks.
-        </p>
+    <div>
+      <div className="dashboard-header">
+        <div>
+          <h1 className="dashboard-title">Dashboard</h1>
+          <p className="dashboard-subtitle">Here's what's going on with your tasks.</p>
+        </div>
+        <Link to={ROUTES.TASKS} className="btn-add-task" style={{ textDecoration: 'none' }}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          New Task
+        </Link>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard title="Total Tasks" value={stats.total} />
-        <StatCard title="Pending" value={stats.pending} trend="neutral" />
-        <StatCard title="In Progress" value={stats.inProgress} trend="up" />
-        <StatCard title="Completed" value={stats.completed} trend="good" />
+      <div className="kpi-row">
+        <div className="kpi-card kpi-total">
+          <div className="kpi-label">Total Tasks</div>
+          <div className="kpi-value">{stats.total}</div>
+        </div>
+        <div className="kpi-card kpi-pending">
+          <div className="kpi-label">Pending</div>
+          <div className="kpi-value">{stats.pending}</div>
+        </div>
+        <div className="kpi-card kpi-progress">
+          <div className="kpi-label">In Progress</div>
+          <div className="kpi-value">{stats.inProgress}</div>
+        </div>
+        <div className="kpi-card kpi-done">
+          <div className="kpi-label">Completed</div>
+          <div className="kpi-value">{stats.completed}</div>
+        </div>
       </div>
 
-      <div className="space-y-4">
-        <h2 className="text-lg font-semibold">Recent Activity</h2>
-        <div className="card divide-y divide-[var(--color-border)]">
+      <div style={{ marginTop: '2rem' }}>
+        <h2 style={{ fontSize: 'var(--text-lg)', fontWeight: '600', marginBottom: '1rem' }}>Recent Activity</h2>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
           {stats.recentTasks.length === 0 ? (
-            <div className="p-8 text-center text-[var(--color-text-secondary)]">
+            <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--color-text-muted)' }}>
               No recent tasks found.
             </div>
           ) : (
             stats.recentTasks.map((task) => (
-              <div key={task.id} className="p-4 flex items-center justify-between hover:bg-[var(--color-gray-50)] transition-colors">
-                <div className="flex flex-col gap-1 min-w-0">
-                  <span className="font-medium truncate">{task.title}</span>
-                  <span className="text-xs text-[var(--color-text-tertiary)]">
+              <div key={task.id} className="task-card" style={{ alignItems: 'center', justifyContent: 'space-between' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+                  <span style={{ fontWeight: '500' }}>{task.title}</span>
+                  <span style={{ fontSize: 'var(--text-xs)', color: 'var(--color-text-muted)' }}>
                     Updated {formatDistanceToNow(new Date(task.updatedAt), { addSuffix: true })}
                   </span>
                 </div>
-                <div className="flex-shrink-0 ml-4">
-                  <StatusBadge status={task.status} />
-                </div>
+                <StatusBadge status={task.status} />
               </div>
             ))
           )}
         </div>
-      </div>
-    </div>
-  );
-}
-
-function StatCard({ title, value, trend }: { title: string; value: number; trend?: 'up' | 'down' | 'neutral' | 'good' }) {
-  const trendColors = {
-    up: 'text-blue-600 bg-blue-50',
-    down: 'text-red-600 bg-red-50',
-    neutral: 'text-yellow-600 bg-yellow-50',
-    good: 'text-green-600 bg-green-50',
-  };
-
-  return (
-    <div className="card p-5 flex flex-col gap-2">
-      <span className="text-sm font-medium text-[var(--color-text-secondary)]">{title}</span>
-      <div className="flex items-baseline gap-2">
-        <span className="text-3xl font-bold tracking-tight">{value}</span>
-        {trend && (
-          <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${trendColors[trend]}`}>
-            {trend === 'good' ? 'On track' : trend === 'up' ? 'Active' : trend === 'neutral' ? 'Waiting' : 'Needs attention'}
-          </span>
-        )}
       </div>
     </div>
   );

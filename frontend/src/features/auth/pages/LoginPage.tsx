@@ -3,12 +3,8 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import { authApi } from '../api/authApi';
 import { ROUTES } from '@/constants';
-import { Button } from '@/shared/components/Button';
-import { Input } from '@/shared/components/Input';
 import type { LoginPayload } from '@/types';
 import axios from 'axios';
-
-import { tokenService } from '@/shared/services/tokenService';
 
 export function LoginPage(): React.ReactElement {
   const navigate = useNavigate();
@@ -17,8 +13,7 @@ export function LoginPage(): React.ReactElement {
 
   const loginMutation = useMutation({
     mutationFn: authApi.login,
-    onSuccess: (data) => {
-      tokenService.setToken(data.token);
+    onSuccess: () => {
       navigate(ROUTES.DASHBOARD, { replace: true });
     },
     onError: (err) => {
@@ -41,59 +36,69 @@ export function LoginPage(): React.ReactElement {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[var(--color-surface-subtle)] p-4">
-      <div className="card w-full max-w-md p-8 flex flex-col gap-6">
-        <div className="text-center space-y-2">
-          <h1 className="text-2xl font-bold tracking-tight">Welcome back</h1>
-          <p className="text-sm text-[var(--color-text-secondary)]">
-            Sign in to manage your tasks and projects
-          </p>
+    <div id="auth-screen">
+      <div className="auth-card">
+        <div className="auth-logo">
+          <div className="auth-logo-mark">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="18" height="18">
+              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+            </svg>
+          </div>
+          <div className="auth-logo-text">TaskFlow</div>
         </div>
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <Input
-            label="Email Address"
-            name="email"
-            type="email"
-            required
-            autoComplete="email"
-            value={formData.email}
-            onChange={handleChange}
-            placeholder="name@company.com"
-          />
-          <Input
-            label="Password"
-            name="password"
-            type="password"
-            required
-            autoComplete="current-password"
-            value={formData.password}
-            onChange={handleChange}
-            placeholder="••••••••"
-          />
+        <h1 className="auth-title">Welcome back</h1>
+        <p className="auth-subtitle">Sign in to manage your tasks</p>
 
+        <form onSubmit={handleSubmit}>
           {error != null && (
-            <div className="p-3 rounded-[var(--radius-md)] bg-red-50 text-red-600 text-sm border border-red-100">
+            <div className="auth-error" style={{ display: 'block' }}>
               {error}
             </div>
           )}
 
-          <Button
+          <div className="form-group">
+            <label className="form-label" htmlFor="email">Email Address</label>
+            <input
+              id="email"
+              className="form-input"
+              name="email"
+              type="email"
+              required
+              autoComplete="email"
+              value={formData.email}
+              onChange={handleChange}
+              placeholder="name@company.com"
+            />
+          </div>
+
+          <div className="form-group">
+            <label className="form-label" htmlFor="password">Password</label>
+            <input
+              id="password"
+              className="form-input"
+              name="password"
+              type="password"
+              required
+              autoComplete="current-password"
+              value={formData.password}
+              onChange={handleChange}
+              placeholder="••••••••"
+            />
+          </div>
+
+          <button
             type="submit"
-            fullWidth
-            loading={loginMutation.isPending}
-            className="mt-2"
+            className="btn-primary"
+            disabled={loginMutation.isPending}
           >
-            Sign In
-          </Button>
+            {loginMutation.isPending ? 'Signing in...' : 'Sign In'}
+          </button>
         </form>
 
-        <div className="text-center text-sm text-[var(--color-text-secondary)]">
-          Don't have an account?{' '}
-          <Link
-            to={ROUTES.REGISTER}
-            className="font-medium text-[var(--color-brand-600)] hover:text-[var(--color-brand-700)] transition-colors focus-ring rounded-sm"
-          >
+        <div style={{ textAlign: 'center', marginTop: '1.5rem', fontSize: 'var(--text-sm)' }}>
+          <span style={{ color: 'var(--color-text-muted)' }}>Don't have an account? </span>
+          <Link to={ROUTES.REGISTER} style={{ color: 'var(--color-primary)', fontWeight: '500', textDecoration: 'none' }}>
             Sign up for free
           </Link>
         </div>

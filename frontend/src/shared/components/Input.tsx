@@ -14,11 +14,11 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   const hasError = error != null && error.length > 0;
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="form-group">
       {label != null && (
         <label
           htmlFor={inputId}
-          className="text-sm font-medium text-[var(--color-text-primary)]"
+          className="form-label"
         >
           {label}
         </label>
@@ -26,30 +26,19 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
       <input
         ref={ref}
         id={inputId}
-        className={[
-          'h-9 w-full rounded-[var(--radius-md)] border bg-[var(--color-surface)] px-3 text-sm',
-          'text-[var(--color-text-primary)] placeholder:text-[var(--color-text-tertiary)]',
-          'transition-colors duration-[var(--duration-fast)]',
-          'focus-ring focus:outline-none',
-          hasError
-            ? 'border-red-400 focus:border-red-500'
-            : 'border-[var(--color-border)] focus:border-[var(--color-brand-400)] hover:border-[var(--color-border-strong)]',
-          'disabled:bg-[var(--color-gray-50)] disabled:text-[var(--color-text-disabled)] disabled:cursor-not-allowed',
-          className,
-        ]
-          .filter(Boolean)
-          .join(' ')}
+        className={`form-input ${className}`}
+        style={hasError ? { borderColor: 'var(--color-error)' } : undefined}
         aria-invalid={hasError}
         aria-describedby={hasError ? `${inputId}-error` : hint != null ? `${inputId}-hint` : undefined}
         {...props}
       />
       {hasError && (
-        <p id={`${inputId}-error`} role="alert" className="text-xs text-red-600">
+        <p id={`${inputId}-error`} role="alert" style={{ fontSize: '12px', color: 'var(--color-error)', marginTop: '4px' }}>
           {error}
         </p>
       )}
       {!hasError && hint != null && (
-        <p id={`${inputId}-hint`} className="text-xs text-[var(--color-text-secondary)]">
+        <p id={`${inputId}-hint`} style={{ fontSize: '12px', color: 'var(--color-text-muted)', marginTop: '4px' }}>
           {hint}
         </p>
       )}

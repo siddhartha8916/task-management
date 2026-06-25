@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { taskApi } from '../api/taskApi';
 import { QUERY_KEYS, STATUS_FILTER_OPTIONS, SORT_OPTIONS } from '@/constants';
-import { Button } from '@/shared/components/Button';
 import { StatusBadge } from '@/shared/components/StatusBadge';
 import { TaskModal } from '../components/TaskModal';
 import type { Task, TaskQuery } from '@/types';
@@ -64,35 +63,35 @@ export function TasksPage(): React.ReactElement {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <div className="dashboard-header">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Tasks</h1>
-          <p className="text-sm text-[var(--color-text-secondary)] mt-1">
-            Manage and organize all your project tasks.
-          </p>
+          <h1 className="dashboard-title">Tasks</h1>
+          <p className="dashboard-subtitle">Manage and organize all your project tasks.</p>
         </div>
-        <Button variant="primary" onClick={handleOpenCreate}>
-          <Plus className="size-4" />
+        <button className="btn-primary" style={{ width: 'auto' }} onClick={handleOpenCreate}>
+          <Plus style={{ width: '16px', height: '16px', marginRight: '8px' }} />
           Create Task
-        </Button>
+        </button>
       </div>
 
-      <div className="flex flex-col md:flex-row gap-3">
-        <div className="relative flex-1">
-          <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none text-[var(--color-text-tertiary)]">
-            <Search className="size-4" />
+      <div style={{ display: 'flex', gap: '0.75rem', marginBottom: '1.5rem', flexWrap: 'wrap' }}>
+        <div style={{ position: 'relative', flex: '1', minWidth: '200px' }}>
+          <div style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--color-text-faint)' }}>
+            <Search style={{ width: '16px', height: '16px' }} />
           </div>
           <input
             type="text"
-            className="h-9 w-full rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] pl-9 pr-3 text-sm focus-ring focus:border-[var(--color-brand-400)] focus:outline-none"
+            className="form-input"
+            style={{ paddingLeft: '2.5rem' }}
             placeholder="Search tasks..."
             value={query.search}
             onChange={handleSearchChange}
           />
         </div>
         <select
-          className="h-9 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-sm focus-ring focus:border-[var(--color-brand-400)] focus:outline-none"
+          className="form-input"
+          style={{ width: 'auto' }}
           value={query.status}
           onChange={handleStatusChange}
         >
@@ -103,7 +102,8 @@ export function TasksPage(): React.ReactElement {
           ))}
         </select>
         <select
-          className="h-9 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-sm focus-ring focus:border-[var(--color-brand-400)] focus:outline-none"
+          className="form-input"
+          style={{ width: 'auto' }}
           value={query.sort}
           onChange={handleSortChange}
         >
@@ -116,58 +116,53 @@ export function TasksPage(): React.ReactElement {
       </div>
 
       {isLoading ? (
-        <div className="space-y-3">
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
           {[...Array(5)].map((_, i) => (
-            <div key={i} className="h-16 rounded-[var(--radius-md)] bg-[var(--color-surface)] border border-[var(--color-border)] animate-pulse" />
+            <div key={i} className="skeleton" style={{ height: '80px', width: '100%' }} />
           ))}
         </div>
       ) : isError ? (
-        <div className="p-4 text-red-600 bg-red-50 rounded-[var(--radius-md)]">
+        <div style={{ color: 'var(--color-error)' }}>
           Failed to load tasks. Please try again.
         </div>
       ) : data?.tasks.length === 0 ? (
-        <div className="text-center py-16 border border-dashed border-[var(--color-border)] rounded-[var(--radius-lg)] bg-[var(--color-surface-subtle)]">
-          <p className="text-[var(--color-text-secondary)] font-medium">No tasks found</p>
-          <p className="text-sm text-[var(--color-text-tertiary)] mt-1">Try adjusting your filters or create a new task.</p>
+        <div style={{ textAlign: 'center', padding: '4rem 2rem', color: 'var(--color-text-muted)' }}>
+          <p style={{ fontWeight: '500' }}>No tasks found</p>
+          <p style={{ fontSize: 'var(--text-sm)' }}>Try adjusting your filters or create a new task.</p>
         </div>
       ) : (
-        <div className="card divide-y divide-[var(--color-border)]">
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
           {data?.tasks.map((task) => (
-            <div key={task.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-[var(--color-gray-50)] transition-colors">
-              <div className="flex flex-col gap-1 min-w-0">
-                <div className="flex items-center gap-3">
-                  <span className="font-medium text-[var(--color-text-primary)] truncate">
-                    {task.title}
-                  </span>
-                  <StatusBadge status={task.status} size="sm" />
+            <div key={task.id} className="task-card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                  <span style={{ fontWeight: '600' }}>{task.title}</span>
+                  <StatusBadge status={task.status} />
                 </div>
                 {task.description && (
-                  <p className="text-sm text-[var(--color-text-secondary)] line-clamp-1">
+                  <p style={{ fontSize: 'var(--text-sm)', color: 'var(--color-text-muted)' }}>
                     {task.description}
                   </p>
                 )}
-                <div className="text-xs text-[var(--color-text-tertiary)] mt-1">
+                <div style={{ fontSize: 'var(--text-xs)', color: 'var(--color-text-faint)' }}>
                   Created {format(new Date(task.createdAt), 'MMM d, yyyy')}
                 </div>
               </div>
-              <div className="flex items-center gap-2 sm:self-center self-end flex-shrink-0">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="!px-2 text-[var(--color-text-secondary)]"
+              <div style={{ display: 'flex', gap: '0.5rem' }}>
+                <button
+                  className="icon-btn"
                   onClick={() => handleOpenEdit(task)}
                 >
-                  <Edit2 className="size-4" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="!px-2 text-red-600 hover:bg-red-50 hover:text-red-700"
+                  <Edit2 />
+                </button>
+                <button
+                  className="icon-btn"
+                  style={{ color: 'var(--color-error)' }}
                   onClick={() => handleDelete(task.id)}
                   disabled={deleteMutation.isPending}
                 >
-                  <Trash2 className="size-4" />
-                </Button>
+                  <Trash2 />
+                </button>
               </div>
             </div>
           ))}
@@ -176,27 +171,27 @@ export function TasksPage(): React.ReactElement {
 
       {/* Pagination (simple next/prev implementation) */}
       {data && data.pagination.totalPages > 1 && (
-        <div className="flex items-center justify-between pt-4">
-          <span className="text-sm text-[var(--color-text-secondary)]">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '1.5rem' }}>
+          <span style={{ fontSize: 'var(--text-sm)', color: 'var(--color-text-muted)' }}>
             Showing page {data.pagination.page} of {data.pagination.totalPages}
           </span>
-          <div className="flex gap-2">
-            <Button
-              variant="secondary"
-              size="sm"
+          <div style={{ display: 'flex', gap: '0.5rem' }}>
+            <button
+              className="btn-primary"
+              style={{ width: 'auto', background: 'var(--color-surface-2)', color: 'var(--color-text)' }}
               disabled={query.page === 1}
               onClick={() => setQuery((p) => ({ ...p, page: (p.page ?? 1) - 1 }))}
             >
               Previous
-            </Button>
-            <Button
-              variant="secondary"
-              size="sm"
+            </button>
+            <button
+              className="btn-primary"
+              style={{ width: 'auto', background: 'var(--color-surface-2)', color: 'var(--color-text)' }}
               disabled={query.page === data.pagination.totalPages}
               onClick={() => setQuery((p) => ({ ...p, page: (p.page ?? 1) + 1 }))}
             >
               Next
-            </Button>
+            </button>
           </div>
         </div>
       )}
