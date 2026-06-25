@@ -1,9 +1,9 @@
 import { prisma } from '@/lib/prismaClient';
 import { Prisma } from '@/generated/prisma/client';
-import type { TaskStatus } from '@/types/task';
+import type { TaskStatus } from '@/generated/prisma/client';
 
 export class TaskService {
-  static async getTasks(userId: string, options: { status?: string; search?: string; sort?: string; page?: number; limit?: number }) {
+  static async getTasks(userId: string, options: { status?: string | undefined; search?: string | undefined; sort?: string | undefined; page?: number | undefined; limit?: number | undefined }) {
     const { status, search, sort = 'newest', page = 1, limit = 20 } = options;
     const skip = (page - 1) * limit;
 
@@ -69,18 +69,18 @@ export class TaskService {
     return task;
   }
 
-  static async createTask(userId: string, data: { title: string; description?: string; status?: string }) {
+  static async createTask(userId: string, data: { title: string; description?: string | undefined; status?: string | undefined }) {
     return prisma.task.create({
       data: {
         userId,
         title: data.title,
-        description: data.description,
+        description: data.description || null,
         status: (data.status as TaskStatus) || 'PENDING',
       },
     });
   }
 
-  static async updateTask(userId: string, id: string, data: { title?: string; description?: string; status?: string }) {
+  static async updateTask(userId: string, id: string, data: { title?: string | undefined; description?: string | undefined; status?: string | undefined }) {
     const task = await prisma.task.findUnique({ where: { id, userId } });
     if (!task) throw new Error('NOT_FOUND');
 

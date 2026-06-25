@@ -22,7 +22,8 @@ export function authenticate(req: Request, res: Response, next: NextFunction): v
     const decoded = jwt.verify(token, env.JWT_SECRET) as AuthenticatedUser;
     req.user = decoded;
     next();
-  } catch {
+  } catch (err) {
+    console.error('JWT verification failed for token:', token, err);
     sendError(res, 401, 'UNAUTHORIZED', 'Invalid or expired token');
   }
 }

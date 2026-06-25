@@ -27,10 +27,13 @@ export const authController = {
 
   async login(req: Request, res: Response, next: NextFunction) {
     try {
+      console.log('Login attempt for:', req.body.email);
       const data = loginSchema.parse(req.body);
       const result = await AuthService.login(data);
+      console.log('Login successful for:', data.email);
       sendSuccess(res, result, 200);
     } catch (error) {
+      console.error('Login error:', error);
       if (error instanceof Error && error.message === 'INVALID_CREDENTIALS') {
         sendError(res, 401, 'UNAUTHORIZED', 'Invalid email or password');
       } else {

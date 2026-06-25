@@ -45,7 +45,7 @@ export const taskController = {
 
   async getTask(req: Request, res: Response, next: NextFunction) {
     try {
-      const task = await TaskService.getTaskById(req.user!.id, req.params['id']);
+      const task = await TaskService.getTaskById(req.user!.id, req.params['id'] as string);
       sendSuccess(res, task, 200);
     } catch (error) {
       if (error instanceof Error && error.message === 'NOT_FOUND') {
@@ -69,7 +69,7 @@ export const taskController = {
   async updateTask(req: Request, res: Response, next: NextFunction) {
     try {
       const data = updateTaskSchema.parse(req.body);
-      const task = await TaskService.updateTask(req.user!.id, req.params['id'], data);
+      const task = await TaskService.updateTask(req.user!.id, req.params['id'] as string, data);
       sendSuccess(res, task, 200);
     } catch (error) {
       if (error instanceof Error && error.message === 'NOT_FOUND') {
@@ -82,7 +82,7 @@ export const taskController = {
 
   async deleteTask(req: Request, res: Response, next: NextFunction) {
     try {
-      await TaskService.deleteTask(req.user!.id, req.params['id']);
+      await TaskService.deleteTask(req.user!.id, req.params['id'] as string);
       // 204 No Content shouldn't have a body according to standard HTTP,
       // but sendSuccess sends a body. To be strictly conformant:
       res.status(204).end();
