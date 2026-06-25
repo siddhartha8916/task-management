@@ -1,4 +1,5 @@
 import { Outlet, useNavigate, Link } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { authApi } from '@/features/auth/api/authApi';
 import { tokenService } from '@/shared/services/tokenService';
 import { ROUTES } from '@/constants';
@@ -7,6 +8,7 @@ import { useState, useEffect } from 'react';
 
 export function AppLayout(): React.ReactElement {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const user = tokenService.getUser();
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
 
@@ -25,8 +27,9 @@ export function AppLayout(): React.ReactElement {
     document.documentElement.setAttribute('data-theme', newTheme);
   };
 
-  const handleLogout = () => {
-    authApi.logout();
+  const handleLogout = async () => {
+    await authApi.logout();
+    queryClient.clear();
     navigate(ROUTES.LOGIN, { replace: true });
   };
 

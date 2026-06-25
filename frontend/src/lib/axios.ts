@@ -8,14 +8,13 @@ export const apiClient = axios.create({
     'Content-Type': 'application/json',
   },
   timeout: 10_000,
+  withCredentials: true,
 });
 
 // ── Request interceptor — attach JWT ─────────────────────────────────────────
 apiClient.interceptors.request.use((config) => {
-  const token = tokenService.getToken();
-  if (token != null) {
-    config.headers['Authorization'] = `Bearer ${token}`;
-  }
+  // We no longer attach the Bearer token here since we use httpOnly cookies
+  // which are automatically sent via withCredentials: true.
   return config;
 });
 

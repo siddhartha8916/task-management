@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
+import cookieParser from 'cookie-parser';
 import { rateLimit } from 'express-rate-limit';
 import { env } from '@/config/env';
 import { apiRouter } from '@/routes/index';
@@ -39,6 +40,7 @@ export function createApp(): express.Application {
   // ── Body parsing ───────────────────────────────────────────────────────────
   app.use(express.json({ limit: '10kb' }));
   app.use(express.urlencoded({ extended: true, limit: '10kb' }));
+  app.use(cookieParser());
 
   // ── API routes ─────────────────────────────────────────────────────────────
   app.use('/api/v1', apiRouter);

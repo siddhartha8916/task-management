@@ -5,14 +5,12 @@ import type { AuthResponse, LoginPayload, RegisterPayload, AuthUser, ApiSuccessR
 export const authApi = {
   async login(payload: LoginPayload): Promise<AuthUser> {
     const { data } = await apiClient.post<ApiSuccessResponse<AuthResponse>>('/auth/login', payload);
-    tokenService.setToken(data.data.token);
     tokenService.setUser(data.data.user);
     return data.data.user;
   },
 
   async register(payload: RegisterPayload): Promise<AuthUser> {
     const { data } = await apiClient.post<ApiSuccessResponse<AuthResponse>>('/auth/register', payload);
-    tokenService.setToken(data.data.token);
     tokenService.setUser(data.data.user);
     return data.data.user;
   },
@@ -22,7 +20,12 @@ export const authApi = {
     return data.data;
   },
 
-  logout(): void {
+  async logout(): Promise<void> {
+    try {
+      await apiClient.post('/auth/logout');
+    } catch (e) {
+      // Ignore network errors on logout
+    }
     tokenService.clear();
   },
 };

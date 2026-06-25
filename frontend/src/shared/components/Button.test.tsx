@@ -37,11 +37,11 @@ describe('Button component', () => {
     expect(screen.getByText('Submit')).toBeInTheDocument();
   });
 
-  it('applies variant classes correctly', () => {
+  it('applies variant styles correctly', () => {
     const { rerender } = render(<Button variant="primary">Test</Button>);
-    expect(screen.getByRole('button')).toHaveClass('btn-primary');
+    expect(screen.getByRole('button')).toHaveStyle({ background: 'var(--color-primary)' });
 
     rerender(<Button variant="ghost">Test</Button>);
-    expect(screen.getByRole('button')).toHaveClass('btn-ghost');
+    expect(screen.getByRole('button')).toHaveStyle({ background: 'transparent' });
   });
 });

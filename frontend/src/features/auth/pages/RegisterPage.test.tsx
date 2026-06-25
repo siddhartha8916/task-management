@@ -12,7 +12,7 @@ vi.mock('../api/authApi', () => ({
 
 vi.mock('@/shared/services/tokenService', () => ({
   tokenService: {
-    setToken: vi.fn(),
+    setUser: vi.fn(),
   },
 }));
 

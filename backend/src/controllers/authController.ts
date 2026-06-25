@@ -19,7 +19,15 @@ export const authController = {
     try {
       const data = registerSchema.parse(req.body);
       const result = await AuthService.register(data);
-      sendSuccess(res, result, 201);
+      
+      res.cookie('token', result.token, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+      });
+
+      sendSuccess(res, { user: result.user }, 201);
     } catch (error) {
       next(error);
     }
@@ -31,7 +39,15 @@ export const authController = {
       const data = loginSchema.parse(req.body);
       const result = await AuthService.login(data);
       console.log('Login successful for:', data.email);
-      sendSuccess(res, result, 200);
+      
+      res.cookie('token', result.token, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+      });
+
+      sendSuccess(res, { user: result.user }, 200);
     } catch (error) {
       console.error('Login error:', error);
       if (error instanceof Error && error.message === 'INVALID_CREDENTIALS') {
@@ -39,6 +55,15 @@ export const authController = {
       } else {
         next(error);
       }
+    }
+  },
+
+  async logout(req: Request, res: Response, next: NextFunction) {
+    try {
+      res.clearCookie('token');
+      sendSuccess(res, { message: 'Logged out successfully' }, 200);
+    } catch (error) {
+      next(error);
     }
   },
 
