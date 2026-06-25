@@ -1,9 +1,8 @@
-import { render, screen, fireEvent, waitFor } from '@/tests/test-utils';
+import { render, screen, waitFor } from '@/tests/test-utils';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi } from 'vitest';
 import { RegisterPage } from './RegisterPage';
 import { authApi } from '../api/authApi';
-import { tokenService } from '@/shared/services/tokenService';
 
 vi.mock('../api/authApi', () => ({
   authApi: {
@@ -38,10 +37,7 @@ describe('RegisterPage', () => {
   it('handles successful registration', async () => {
     const user = userEvent.setup();
     const mockUser = { id: '1', name: 'Test', email: 'test@test.com' };
-    vi.mocked(authApi.register).mockResolvedValueOnce({
-      user: mockUser,
-      token: 'fake-token',
-    });
+    vi.mocked(authApi.register).mockResolvedValueOnce(mockUser);
 
     render(<RegisterPage />);
 
@@ -56,7 +52,6 @@ describe('RegisterPage', () => {
         email: 'test@test.com',
         password: 'password123',
       }, expect.anything());
-      expect(tokenService.setToken).toHaveBeenCalledWith('fake-token');
       expect(mockNavigate).toHaveBeenCalledWith('/dashboard', { replace: true });
     });
   });

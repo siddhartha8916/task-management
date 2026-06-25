@@ -2,7 +2,7 @@ import { render, screen, waitFor, fireEvent } from '@/tests/test-utils';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { TasksPage } from './TasksPage';
 import { taskApi } from '../api/taskApi';
-import type { Task, PaginatedResponse } from '@/types';
+import type { Task, PaginatedTasks } from '@/types';
 
 vi.mock('../api/taskApi', () => ({
   taskApi: {
@@ -25,13 +25,14 @@ const mockTasks: Task[] = [
   {
     id: '2',
     title: 'Test Task 2',
+    description: null,
     status: 'COMPLETED',
     createdAt: '2024-01-02T00:00:00.000Z',
     updatedAt: '2024-01-02T00:00:00.000Z',
   },
 ];
 
-const mockResponse: PaginatedResponse<Task> = {
+const mockResponse: PaginatedTasks = {
   tasks: mockTasks,
   pagination: {
     total: 2,
@@ -78,8 +79,6 @@ describe('TasksPage', () => {
     });
 
     const editButtons = screen.getAllByRole('button').filter(b => b.querySelector('.lucide-edit2') || b.innerHTML.includes('lucide'));
-    // Fallback since lucide icons might render differently
-    // In our component, the edit button is the second to last button in each task row.
-    // Let's just find by some means
+    expect(editButtons.length).toBeGreaterThan(0);
   });
 });

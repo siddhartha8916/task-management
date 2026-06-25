@@ -39,9 +39,9 @@ describe('Button component', () => {
 
   it('applies variant classes correctly', () => {
     const { rerender } = render(<Button variant="primary">Test</Button>);
-    expect(screen.getByRole('button')).toHaveClass('bg-[var(--color-brand-600)]');
+    expect(screen.getByRole('button')).toHaveClass('btn-primary');
 
     rerender(<Button variant="ghost">Test</Button>);
-    expect(screen.getByRole('button')).toHaveClass('hover:bg-[var(--color-gray-100)]');
+    expect(screen.getByRole('button')).toHaveClass('btn-ghost');
   });
 });

@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi } from 'vitest';
 import { LoginPage } from './LoginPage';
 import { authApi } from '../api/authApi';
-import { tokenService } from '@/shared/services/tokenService';
+
 
 // Mock the API and token service
 vi.mock('../api/authApi', () => ({
@@ -39,10 +39,7 @@ describe('LoginPage', () => {
   it('handles successful login', async () => {
     const user = userEvent.setup();
     const mockUser = { id: '1', name: 'Test', email: 'test@test.com' };
-    vi.mocked(authApi.login).mockResolvedValueOnce({
-      user: mockUser,
-      token: 'fake-token',
-    });
+    vi.mocked(authApi.login).mockResolvedValueOnce(mockUser);
 
     render(<LoginPage />);
 
@@ -55,7 +52,6 @@ describe('LoginPage', () => {
         email: 'test@test.com',
         password: 'password123',
       }, expect.anything());
-      expect(tokenService.setToken).toHaveBeenCalledWith('fake-token');
       expect(mockNavigate).toHaveBeenCalledWith('/dashboard', { replace: true });
     });
   });

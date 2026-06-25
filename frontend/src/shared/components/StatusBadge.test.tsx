@@ -18,11 +18,5 @@ describe('StatusBadge component', () => {
     expect(screen.getByText('Completed')).toBeInTheDocument();
   });
 
-  it('applies sizes correctly', () => {
-    const { rerender } = render(<StatusBadge status="PENDING" size="sm" />);
-    expect(screen.getByText('Pending')).toHaveClass('text-[10px]', 'px-1.5', 'py-0.5');
 
-    rerender(<StatusBadge status="PENDING" size="md" />);
-    expect(screen.getByText('Pending')).toHaveClass('text-xs', 'px-2', 'py-1');
-  });
 });

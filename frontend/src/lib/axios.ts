@@ -24,9 +24,12 @@ apiClient.interceptors.response.use(
   (response) => response,
   (error: unknown) => {
     if (axios.isAxiosError(error) && error.response?.status === 401) {
-      // Clear stale auth and redirect to login (without importing router)
-      tokenService.clear();
-      window.location.href = '/login';
+      const isAuthRoute = error.config?.url?.includes('/auth/login') || error.config?.url?.includes('/auth/register');
+      if (!isAuthRoute) {
+        // Clear stale auth and redirect to login (without importing router)
+        tokenService.clear();
+        window.location.href = '/login';
+      }
     }
     return Promise.reject(error);
   },

@@ -16,7 +16,7 @@ describe('Input component', () => {
   it('displays error message', () => {
     render(<Input label="Email" error="Invalid email address" />);
     expect(screen.getByText('Invalid email address')).toBeInTheDocument();
-    expect(screen.getByRole('textbox')).toHaveClass('border-red-400');
+    expect(screen.getByRole('textbox')).toHaveStyle({ borderColor: 'var(--color-error)' });
   });
 
   it('handles onChange events', () => {
